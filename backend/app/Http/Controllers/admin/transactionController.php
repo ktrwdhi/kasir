@@ -37,7 +37,7 @@ class transactionController extends Controller
             })
             // Filter metode pembayaran (sesuaikan 'payment_method' / 'payment' dengan kolom di DB)
             ->when($request->filled('payment'), function ($query) use ($request) {
-                $query->where('payment_method', $request->payment);
+                $query->where('payment', $request->payment);
             })
             // Filter tanggal transaksi
             ->when($request->filled('date'), function ($query) use ($request) {
