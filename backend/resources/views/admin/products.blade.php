@@ -273,18 +273,19 @@
                                         data-bs-target="#chooseEditModal{{ $product['id'] }}"
                                     >
                                         <i class="bi bi-pencil-square"></i>
-                                        Edit
+                                        Edit 
                                     </button>
 
                                     <form
-                                        action="{{ route('admin.products.delete',$product['id']) }}"
-                                        method="POST"
+                                        action="{{ route(isset($outlet) ? 'admin.products.detach' : 'admin.products.delete', $product['id']) }}"                                        method="POST"
                                         class="d-inline"
                                         onsubmit="return confirm('Yakin ingin menghapus produk ini?')"
                                     >
                                         @csrf
                                         @method('DELETE')
-
+                                        @if (isset($outlet))
+                                            <input type="hidden" name="outlet_id" value="{{ $outlet->id }}">
+                                        @endif
                                         <button
                                             type="submit"
                                             class="btn btn-sm btn-outline-danger"

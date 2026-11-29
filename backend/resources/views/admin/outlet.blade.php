@@ -6,6 +6,13 @@
 @php
     $currentUser = auth()->user();
     $isAdmin = ($currentUser->role ?? null) === 'admin';
+
+    $outletName = $currentUser->outlet?->name ?? '';
+
+    $isSoldInAdminOutlet = isset($product)
+        && $isAdmin
+        && $currentUser->outlet_id
+        && $outlets->contains('id', $currentUser->outlet_id);
 @endphp
 
 <div class="container-fluid outlet-page">
@@ -124,7 +131,12 @@
 
                 </div>
 
-                @if(isset($availableOutlets) && $availableOutlets->isNotEmpty())
+                @if($isSoldInAdminOutlet)
+                    <div class="alert alert-info d-flex align-items-center mb-0 py-2 px-3" role="alert">
+                        <i class="bi bi-check-circle-fill me-2"></i>
+                        <span>Produk ini sudah dijual di outlet {{ $outletName ?: 'Anda' }}.</span>
+                    </div>
+                @elseif(isset($availableOutlets) && $availableOutlets->isNotEmpty())
                     <div class="button">
                         <button
                             type="button"
@@ -133,7 +145,7 @@
                             data-bs-target="#addProductToOutletModal"
                         >
                             <i class="bi bi-plus-lg me-1"></i>
-                            Tambahkan ke Outlet yang Tersedia
+                            {{ $isAdmin ? "Tambahkan ke Outlet " . $outletName : "Tambahkan ke Outlet yang Tersedia" }}
                         </button>
                     </div>
                 @endif
@@ -315,45 +327,48 @@
                     @if(isset($availableOutlets) && $availableOutlets->isNotEmpty())
 
                         {{-- PILIH OUTLET --}}
-                        <div class="mb-3">
+                        @if ($isAdmin)
+                            <input type="hidden" name="outlet_id" value="{{ $currentUser->outlet_id }}">
+                        @else
+                            <div class="mb-3">
 
-                            <label
-                                for="outlet_id"
-                                class="form-label fw-semibold"
-                            >
-                                Pilih Outlet
-                            </label>
+                                <label
+                                    for="outlet_id"
+                                    class="form-label fw-semibold"
+                                >
+                                    Pilih Outlet
+                                </label>
 
-                            <select
-                                name="outlet_id"
-                                id="outlet_id"
-                                class="form-select @error('outlet_id') is-invalid @enderror"
-                                required
-                            >
+                                <select
+                                    name="outlet_id"
+                                    id="outlet_id"
+                                    class="form-select @error('outlet_id') is-invalid @enderror"
+                                    required
+                                >
 
-                                <option value="">
-                                    -- Pilih Outlet --
-                                </option>
-
-                                @foreach($availableOutlets as $outlet)
-                                    <option
-                                        value="{{ $outlet->id }}"
-                                        {{ (old('outlet_id') == $outlet->id || ($isAdmin && $availableOutlets->count() === 1)) ? 'selected' : '' }}
-                                    >
-                                        {{ $outlet->name }}
+                                    <option value="">
+                                        -- Pilih Outlet --
                                     </option>
-                                @endforeach
 
-                            </select>
+                                    @foreach($availableOutlets as $outlet)
+                                        <option
+                                            value="{{ $outlet->id }}"
+                                            {{ (old('outlet_id') == $outlet->id || ($isAdmin && $availableOutlets->count() === 1)) ? 'selected' : '' }}
+                                        >
+                                            {{ $outlet->name }}
+                                        </option>
+                                    @endforeach
 
-                            @error('outlet_id')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-                            @enderror
+                                </select>
 
-                        </div>
+                                @error('outlet_id')
+                                    <div class="invalid-feedback">
+                                        {{ $message }}
+                                    </div>
+                                @enderror
 
+                            </div>
+                        @endif
 
                         {{-- HARGA PRODUK --}}
                         <div class="mb-3">

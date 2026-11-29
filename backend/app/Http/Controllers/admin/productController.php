@@ -289,4 +289,27 @@ class productController extends Controller
         return redirect()->back()
             ->with('success', 'Produk beserta varian dan detail berhasil dihapus.');
     }
+
+    public function deleteFromOutlet(Request $request, $id)
+    {
+        $outletId = $request->outlet_id;
+        $cekProduct = $this->isProductHasOutlet($id,$outletId);
+
+        if(!$cekProduct){
+            return $this->delete($id);
+        }else{
+            productDetail::where('product_id', $id)
+                ->where('outlet_id', $outletId)
+                ->delete();
+        }
+
+        return redirect()->back()->with('success', 'Produk berhasil dihapus');
+    }
+
+    private function isProductHasOutlet($productId, $outletId)
+    {
+        return productDetail::where('product_id', $productId)
+            ->where('outlet_id', '!=', $outletId)
+            ->exists();
+    }
 }

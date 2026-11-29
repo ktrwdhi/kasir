@@ -279,25 +279,22 @@
                                         Edit
                                     </button>
 
-                                    @if(!$isAdmin || !isset($outlet))
-                                        <form
-                                            action="{{ route('admin.products.delete', $product['id']) }}"
-                                            method="POST"
-                                            class="d-inline"
-                                            onsubmit="return confirm('Yakin ingin menghapus produk ini?')"
+                                    <form
+                                        action="{{ route('admin.products.detach', $product['id']) }}"                                        method="POST"
+                                        class="d-inline"
+                                        onsubmit="return confirm('Yakin ingin menghapus produk ini?')"
+                                    >
+                                        @csrf
+                                        @method('DELETE')
+                                        <input type="hidden" name="outlet_id" value="{{ $outlet->id }}">
+                                        <button
+                                            type="submit"
+                                            class="btn btn-sm btn-outline-danger"
+                                            title="Hapus"
                                         >
-                                            @csrf
-                                            @method('DELETE')
-
-                                            <button
-                                                type="submit"
-                                                class="btn btn-sm btn-outline-danger"
-                                                title="Hapus"
-                                            >
-                                                <i class="bi bi-trash"></i>
-                                            </button>
-                                        </form>
-                                    @endif
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
 
                                 </div>
                             </td>

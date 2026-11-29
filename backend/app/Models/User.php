@@ -45,7 +45,7 @@ class User extends Authenticatable
     
     public function outlet()
     {
-        return $this->belongsTo(Outlet::class, 'outlet_id');
+        return $this->belongsTo(outlet::class, 'outlet_id');
     }
 
     /**

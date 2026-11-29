@@ -10,6 +10,8 @@ use App\Models\products;
 use App\Models\productVarian;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Auth;
+
 
 class outletController extends Controller
 {
@@ -138,7 +140,7 @@ public function show(Request $request, $uuid)
 
 public function delete($id)
 {
-    $outlet = Outlet::findOrFail($id);
+    $outlet = outlet::findOrFail($id);
 
     $outlet->delete();
 
@@ -147,7 +149,7 @@ public function delete($id)
 }
 
     public function showProduct(Request $request){
-        $user = auth()->user();
+        $user = Auth::user();
 
         if (($user->role ?? null) !== 'admin') {
             abort(403, 'Halaman ini khusus untuk role admin.');
