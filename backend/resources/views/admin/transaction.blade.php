@@ -197,6 +197,7 @@
                             <th>Total</th>
                             <th>Pembayaran</th>
                             <th>Tanggal</th>
+                            <th class="text-center">Aksi</th>
                         </tr>
                     </thead>
 
@@ -213,9 +214,10 @@
 
                                 {{-- Invoice --}}
                                 <td>
-                                    <span class="fw-bold">
+                                    <a href="{{ route('admin.transactions.show', $transaction->invoice) }}"
+                                       class="fw-bold text-decoration-none">
                                         {{ $transaction->invoice }}
-                                    </span>
+                                    </a>
                                 </td>
 
                                 {{-- Outlet (Khusus Owner) --}}
@@ -265,10 +267,19 @@
                                         {{ $transaction->created_at?->format('H:i') ?? '' }}
                                     </small>
                                 </td>
+
+                                {{-- Aksi --}}
+                                <td class="text-center">
+                                    <a href="{{ route('admin.transactions.show', $transaction->invoice) }}"
+                                       class="btn btn-sm btn-outline-primary"
+                                       title="Lihat Detail Transaksi">
+                                        <i class="bi bi-eye me-1"></i>Detail
+                                    </a>
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="{{ $isOwner ? 7 : 6 }}" class="text-center py-5">
+                                <td colspan="{{ $isOwner ? 8 : 7 }}" class="text-center py-5">
                                     <i class="bi bi-receipt fs-1 text-muted"></i>
                                     <h6 class="mt-3 text-muted">
                                         Belum ada transaksi

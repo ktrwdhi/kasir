@@ -4,6 +4,7 @@ namespace App\Http\Controllers\admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\outlet;
+use App\Models\sale_detail;
 use App\Models\sales;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -74,5 +75,19 @@ class transactionController extends Controller
             'totalQris',
             'outlets'
         ));
+    }
+
+    public function show($invoice)
+    {
+        $detailTransaction = sales::select('id', 'user_id', 'outlet_id', 'invoice', 'total', 'payment', 'cash', 'change', 'created_at')
+            ->with('saleDetails')
+            ->where('invoice', $invoice)
+            ->firstOrFail();
+
+        $totalDibayar = strtolower($detailTransaction->payment) === 'qris'
+            ? (float) $detailTransaction->cash
+            : ((float) $detailTransaction->cash - (float) $detailTransaction->change);
+
+        return view('admin.show-transaction', compact('detailTransaction', 'totalDibayar'));
     }
 }

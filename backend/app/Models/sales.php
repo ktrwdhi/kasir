@@ -25,4 +25,9 @@ class sales extends Model
     {
         return $this->belongsTo(User::class, 'user_id');
     }
+
+    public function saleDetails()
+    {
+        return $this->hasMany(sale_detail::class, 'sale_id');
+    }
 }

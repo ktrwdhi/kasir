@@ -47,6 +47,6 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     ->name('users.destroy');
     Route::get('/my-outlet/products', [outletController::class, 'showProduct'])
             ->name('outlet.products');
-    Route::get('/transactions/{transaction}', [transactionController::class, 'show'])
-    ->name('admin.transactions.show');
+    Route::get('/transaction/{invoice}', [transactionController::class, 'show'])
+    ->name('transactions.show');
 });
