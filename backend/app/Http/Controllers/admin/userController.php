@@ -82,7 +82,7 @@ class userController extends Controller
 
         try {
             Mail::to($validated['email'])->send(
-                new UserMail(
+                new userMail(
                     $username,
                     $password,
                     $uuid
