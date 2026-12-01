@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Traits\HasActivityLog;
 use Illuminate\Database\Eloquent\Model;
 
 class productDetail extends Model
 {
+    use HasActivityLog;
+    
     protected $fillable = [
         'product_id',
         'product_varian_id',

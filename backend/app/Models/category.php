@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Traits\HasActivityLog;
 use Illuminate\Database\Eloquent\Model;
 
 class category extends Model
 {
+    use HasActivityLog;
+    
     protected $fillable = [
         'name'
     ];

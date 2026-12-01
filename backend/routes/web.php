@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\admin\activityLogController;
 use App\Http\Controllers\admin\authController;
 use App\Http\Controllers\admin\categoryController;
 use App\Http\Controllers\admin\dashboardController;
@@ -23,7 +24,12 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
         Route::get('/outlets',[outletController::class,'index'])->name('outlet.index');
         Route::post('/outlet',[outletController::class,'store'])->name('outlet.store');
         Route::get('/outlet/{uuid}',[outletController::class,'show'])->name('outlet.show');
-        });
+        Route::get('/activity-log', [activityLogController::class, 'index'])
+        ->name('activity-log.index');
+
+        Route::get('/activity-log/{id}', [activityLogController::class, 'show'])
+        ->name('activity-log.show');
+    });
     Route::get('/dashboard', [dashboardController::class, 'index'])->name('dashboard');
     Route::get('/products',[productController::class,'index'])->name('products.index');
     Route::post('/logout',[authController::class,'logout'])->name('logout');

@@ -317,6 +317,14 @@
             Pengguna
         </a>
 
+        @if (Auth()->user()->role == "owner")
+            <a href="{{ route('admin.activity-log.index') }}"
+                class="{{ request()->routeIs('admin.activity-log.*') ? 'active' : '' }}">
+                <i class="bi bi-people"></i>
+                Aktivitas Pengguna
+            </a>
+        @endif
+
         <form action="{{ route('admin.logout') }}" method="POST" class="mt-4">
             @csrf
 

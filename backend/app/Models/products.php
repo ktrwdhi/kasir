@@ -2,20 +2,19 @@
 
 namespace App\Models;
 
+use App\Models\Traits\HasActivityLog;
 use Illuminate\Database\Eloquent\Model;
 
 class products extends Model
 {
+    use HasActivityLog;
+
     protected $fillable = [
         'category_id',
         'name',
         'price',
         'image',
     ];
-
-    public function outlet(){
-        return $this->belongsTo(outlet::class,'outlet_id');
-    }
 
     public function category(){
         return $this->belongsTo(category::class,'category_id');
