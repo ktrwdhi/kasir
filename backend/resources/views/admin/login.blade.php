@@ -369,8 +369,7 @@
     <!-- RIGHT PANEL -->
     <div class="login-right">
         <div class="login-card">
-            <div class="login-title">Login Admin</div>
-            <div class="login-subtitle">Masuk menggunakan akun administrator untuk melanjutkan.</div>
+            <div class="login-title">Login</div>
 
             @if($errors->any())
                 <div class="alert alert-danger d-flex align-items-center gap-2 mb-3" role="alert">
