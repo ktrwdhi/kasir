@@ -12,7 +12,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use illuminate\Support\Str;
-use Illuminate\Support\Facades\Log;
 
 class userController extends Controller
 {
@@ -63,75 +62,64 @@ class userController extends Controller
         ));
     }
     
-    
-public function store(Request $request)
-{
-    $authUser = Auth::user();
-    $isOwner = $authUser->role === 'owner';
+    public function store(Request $request)
+    {
+        $authUser = Auth::user();
+        $isOwner = $authUser->role === 'owner';
 
-    $validated = $request->validate([
-        'email' => 'required|email|max:255|unique:users,email',
-        'role' => $isOwner ? 'required|in:admin,kasir' : 'nullable',
-        'outlet_id' => $isOwner ? 'required|exists:outlets,id' : 'nullable',
-    ]);
-
-    $role = $isOwner ? $validated['role'] : 'kasir';
-    $outletId = $isOwner ? $validated['outlet_id'] : $authUser->outlet_id;
-
-    $uuid = (string) Str::uuid();
-    $username = Str::random(15);
-    $password = Str::random(10);
-
-    try {
-        // Simpan user terlebih dahulu
-        DB::transaction(function () use (
-            $uuid,
-            $username,
-            $validated,
-            $password,
-            $role,
-            $outletId
-        ) {
-            User::create([
-                'uuid' => $uuid,
-                'username' => $username,
-                'email' => $validated['email'],
-                'password' => Hash::make($password),
-                'role' => $role,
-                'outlet_id' => $outletId,
-            ]);
-        });
-
-        // Kirim email setelah user berhasil disimpan
-        Mail::to($validated['email'])->send(
-            new userMail(
-                $username,
-                $password,
-                $uuid
-            )
-        );
-
-    } catch (\Throwable $e) {
-
-        Log::error('Gagal membuat user atau mengirim email', [
-            'email' => $validated['email'],
-            'error' => $e->getMessage(),
+        $validated = $request->validate([
+            'email' => 'required|email|max:255|unique:users,email',
+            'role' => $isOwner ? 'required|in:admin,kasir' : 'nullable',
+            'outlet_id' => $isOwner ? 'required|exists:outlets,id' : 'nullable',
         ]);
 
+        $role = $isOwner ? $validated['role'] : 'kasir';
+        $outletId = $isOwner ? $validated['outlet_id'] : $authUser->outlet_id;
+
+        $uuid = (string) Str::uuid();
+        $username = Str::random(15);
+        $password = Str::random(10);
+
+        try {
+            Mail::to($validated['email'])->send(
+                new userMail(
+                    $username,
+                    $password,
+                    $uuid
+                )
+            );
+
+            DB::transaction(function () use (
+                $uuid,
+                $username,
+                $validated,
+                $password,
+                $role,
+                $outletId
+            ) {
+                User::create([
+                    'uuid' => $uuid,
+                    'username' => $username,
+                    'email' => $validated['email'],
+                    'password' => Hash::make($password),
+                    'role' => $role,
+                    'outlet_id' => $outletId,
+                ]);
+            });
+        } catch (\Throwable $e) {
+            return redirect()
+                ->back()
+                ->withInput()
+                ->with('error', 'Gagal mengirim email aktivasi. Data user belum disimpan: ' . $e->getMessage());
+        }
+
         return redirect()
-            ->back()
-            ->withInput()
-            ->with('error', 'Gagal memproses user. Silakan periksa log aplikasi.');
+            ->route('admin.users.index')
+            ->with(
+                'success',
+                'User berhasil ditambahkan dan username serta password telah dikirim ke email.'
+            );
     }
-
-    return redirect()
-        ->route('admin.users.index')
-        ->with(
-            'success',
-            'User berhasil ditambahkan dan username serta password telah dikirim ke email.'
-        );
-}
-
 
     public function edit($uuid)
     {
